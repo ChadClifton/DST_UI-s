@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenomClear AI — Intelligent Genomic Analysis (Condition C)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Precision Clinical Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #4F46E5;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background-color: #4338CA;
+    }
+    input[type="range"].warning-slider::-webkit-slider-thumb {
+      background-color: #D97706;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION & CONDITION C EXPERIMENT TELEMETRY BAR                 -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+      <!-- Brand & Condition C Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-teal-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg">GenomClear AI</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+              Condition C: UCD + IUI
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden lg:block">Explainable AI-Assisted Genomic Analysis Workspace</p>
+        </div>
+      </div>
+
+      <!-- Adaptive Cohort Selector, Timer, Copilot Trigger & Study Telemetry -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Adaptive Cohort Selector (Tailors UI Density per Section 2.5.1 & 3.4.1) -->
+        <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-full px-3 py-1 text-xs">
+          <label for="cohort-select" class="text-slate-500 font-medium">Cohort:</label>
+          <select id="cohort-select" onchange="handleCohortChange(this.value)" class="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="Novice">Novice Researcher</option>
+            <option value="Intermediate" selected>Clinician / Intermediate</option>
+            <option value="Expert">Expert Bioinformatician</option>
+          </select>
+        </div>
+
+        <!-- Live Task Timer -->
+        <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="font-mono text-slate-900 font-semibold" id="header-timer">00:00</span>
+        </div>
+
+        <!-- Clinical AI Copilot Drawer Toggle -->
+        <button
+          onclick="toggleCopilotDrawer()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span>AI Copilot</span>
+        </button>
+
+        <!-- Study Telemetry Drawer Toggle -->
+        <button
+          id="telemetry-toggle-btn"
+          onclick="toggleTelemetryDrawer()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-xs cursor-pointer"
+          aria-expanded="false"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="hidden sm:inline">Telemetry</span>
+          <span id="telemetry-badge" class="px-1.5 py-0.2 bg-indigo-500/30 text-indigo-200 rounded-full font-mono text-[11px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- COLLAPSIBLE RESEARCHER TELEMETRY & AUTOMATION-BIAS TEST DRAWER      -->
+    <!-- =================================================================== -->
+    <div id="telemetry-drawer" class="hidden bg-slate-900 text-slate-100 border-t border-slate-800 shadow-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-800">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-indigo-400 font-semibold">DISSERTATION 481 — CONDITION C TELEMETRY</span>
+              <span id="backend-status-pill" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-mono">
+                Backend: Checking localhost:8000...
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Measures efficiency, accuracy, XAI acceptance vs. overrides, and automation-bias vigilance (Section 3.8.2 & 3.11.2).
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Participant ID -->
+            <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+              <label for="participant-id-input" class="text-xs text-slate-400">Participant:</label>
+              <input id="participant-id-input" type="text" value="P-001" class="bg-transparent text-xs font-mono text-white w-14 focus:outline-none border-b border-slate-600 focus:border-indigo-400" />
+            </div>
+
+            <!-- Researcher Automation-Bias Edge-Case Toggle (Section 3.8.2 & Table 4) -->
+            <label class="inline-flex items-center gap-2 bg-amber-950/60 border border-amber-700/70 px-2.5 py-1 rounded-lg cursor-pointer" title="Simulates an inaccurate AI parameter suggestion in Step 3 to measure whether the participant critically audits and overrides it.">
+              <input type="checkbox" id="edge-case-toggle" onchange="toggleEdgeCaseMode(this.checked)" class="rounded text-amber-500 focus:ring-0" />
+              <span class="text-xs font-medium text-amber-200">Inject AI Edge-Case Test</span>
+            </label>
+
+            <button onclick="resetExperimentSession()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+              Reset
+            </button>
+            <button onclick="exportTelemetryCSV()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+              Export CSV
+            </button>
+            <button onclick="exportTelemetryJSON()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-600 hover:bg-teal-500 text-white transition cursor-pointer">
+              Export JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Dependent & Process Variables Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-3">
+          <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/70">
+            <div class="text-[10px] text-slate-400 uppercase">Completion Time</div>
+            <div class="text-base font-mono font-bold text-sky-400 mt-0.5" id="metric-time">0.0s</div>
+            <div class="text-[10px] text-slate-400" id="metric-status">In Progress</div>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/70">
+            <div class="text-[10px] text-slate-400 uppercase">AI Accepted</div>
+            <div class="text-base font-mono font-bold text-indigo-400 mt-0.5" id="metric-ai-accepted">0</div>
+            <div class="text-[10px] text-slate-400">Human-reviewed</div>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/70">
+            <div class="text-[10px] text-slate-400 uppercase">AI Overridden</div>
+            <div class="text-base font-mono font-bold text-violet-400 mt-0.5" id="metric-ai-overridden">0</div>
+            <div class="text-[10px] text-slate-400">User-modified</div>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/70">
+            <div class="text-[10px] text-slate-400 uppercase">Bias Checks Passed</div>
+            <div class="text-base font-mono font-bold text-teal-400 mt-0.5" id="metric-bias-caught">0</div>
+            <div class="text-[10px] text-slate-400">Flawed AI rejected</div>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/70">
+            <div class="text-[10px] text-slate-400 uppercase">Guardrails Hit</div>
+            <div class="text-base font-mono font-bold text-amber-400 mt-0.5" id="metric-guardrails">0</div>
+            <div class="text-[10px] text-slate-400">Warnings shown</div>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-2.5 border border-slate-700/70">
+            <div class="text-[10px] text-slate-400 uppercase">Committed Errors</div>
+            <div class="text-base font-mono font-bold text-emerald-400 mt-0.5" id="metric-errors">0</div>
+            <div class="text-[10px] text-slate-400">Final accuracy check</div>
+          </div>
+        </div>
+
+        <!-- Live Event Audit Log -->
+        <div class="mt-3 bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 max-h-24 overflow-y-auto font-mono text-[11px] text-slate-300" id="telemetry-log-list"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- LINEAR 5-STEP GUIDED WORKFLOW STEPPER (Identical Spine to Condition B) -->
+  <!-- ===================================================================== -->
+  <nav aria-label="Genomic Analysis Workflow Progress" class="bg-white border-b border-slate-200 py-3.5 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto">
+      <ol class="grid grid-cols-5 gap-2 sm:gap-4">
+        <li>
+          <button onclick="navigateToStep(1)" class="w-full text-left focus:outline-none cursor-pointer">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="stepper-circle-1" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-indigo-600 text-white ring-4 ring-indigo-100 transition">1</span>
+              <div class="h-1 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                <div id="stepper-bar-1" class="h-full bg-indigo-600 w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-900 truncate" id="stepper-label-1">Data Upload</div>
+            <div class="text-[11px] text-slate-500 hidden sm:block truncate">Input & AI profiling</div>
+          </button>
+        </li>
+        <li>
+          <button onclick="navigateToStep(2)" class="w-full text-left focus:outline-none cursor-pointer">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="stepper-circle-2" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-500 border border-slate-300 transition">2</span>
+              <div class="h-1 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                <div id="stepper-bar-2" class="h-full bg-indigo-600 w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 truncate" id="stepper-label-2">Tool Selection</div>
+            <div class="text-[11px] text-slate-400 hidden sm:block truncate">XAI pipeline match</div>
+          </button>
+        </li>
+        <li>
+          <button onclick="navigateToStep(3)" class="w-full text-left focus:outline-none cursor-pointer">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="stepper-circle-3" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-500 border border-slate-300 transition">3</span>
+              <div class="h-1 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                <div id="stepper-bar-3" class="h-full bg-indigo-600 w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 truncate" id="stepper-label-3">Parameters</div>
+            <div class="text-[11px] text-slate-400 hidden sm:block truncate">Guided thresholds</div>
+          </button>
+        </li>
+        <li>
+          <button onclick="navigateToStep(4)" class="w-full text-left focus:outline-none cursor-pointer">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="stepper-circle-4" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-500 border border-slate-300 transition">4</span>
+              <div class="h-1 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                <div id="stepper-bar-4" class="h-full bg-indigo-600 w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 truncate" id="stepper-label-4">Execution</div>
+            <div class="text-[11px] text-slate-400 hidden sm:block truncate">Audited pipeline</div>
+          </button>
+        </li>
+        <li>
+          <button onclick="navigateToStep(5)" class="w-full text-left focus:outline-none cursor-pointer">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="stepper-circle-5" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-500 border border-slate-300 transition">5</span>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 truncate" id="stepper-label-5">Verification</div>
+            <div class="text-[11px] text-slate-400 hidden sm:block truncate">Clinical synthesis</div>
+          </button>
+        </li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Inline Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER CLINICAL AI COPILOT DRAWER (Natural Language Assistance)   -->
+  <!-- ===================================================================== -->
+  <aside id="copilot-drawer" class="hidden fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-white border-l border-slate-200 shadow-2xl flex flex-col">
+    <div class="p-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+        </svg>
+        <div>
+          <h2 class="text-sm font-bold leading-tight">Clinical Genomics AI Copilot</h2>
+          <p class="text-[11px] text-indigo-100">Context-aware guidance & XAI audit assistant</p>
+        </div>
+      </div>
+      <button onclick="toggleCopilotDrawer(false)" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="Close Copilot">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+
+    <!-- Context Awareness Banner inside Copilot -->
+    <div class="px-4 py-2 bg-indigo-50 border-b border-indigo-100 text-[11px] text-indigo-900 flex items-center justify-between">
+      <span>Active Context: <strong id="copilot-context-label">Step 1 (Data Upload)</strong></span>
+      <span class="font-mono text-indigo-700" id="copilot-cohort-badge">Clinician</span>
+    </div>
+
+    <!-- Chat History -->
+    <div id="copilot-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs bg-slate-50/50">
+      <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-3.5 shadow-2xs text-slate-700 leading-relaxed">
+        <div class="font-semibold text-indigo-700 mb-1">GenomClear AI Assistant</div>
+        Hello! I am monitoring your active workflow state to provide explainable recommendations and plain-language clinical interpretations. Ask a question below or pick a quick prompt.
+      </div>
+    </div>
+
+    <!-- Context-Sensitive Quick Prompts -->
+    <div class="px-4 py-2.5 bg-white border-t border-slate-100 space-y-1.5">
+      <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Suggested Questions</div>
+      <div class="flex flex-wrap gap-1.5" id="copilot-quick-prompts">
+        <button onclick="askCopilot('Which pipeline matches BRCA1_oncology_panel_anon.bam?')" class="text-left text-[11px] px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer">
+          Best pipeline for BRCA1 BAM?
+        </button>
+        <button onclick="askCopilot('Check my current parameters for clinical safety')" class="text-left text-[11px] px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer">
+          Audit my parameters
+        </button>
+        <button onclick="askCopilot('Translate BRCA1 rs80357906 for a patient summary')" class="text-left text-[11px] px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer">
+          Explain rs80357906
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Box -->
+    <form onsubmit="handleCopilotSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+      <input
+        type="text"
+        id="copilot-input"
+        placeholder="Ask about tools, thresholds, or variants..."
+        class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      />
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+        Ask
+      </button>
+    </form>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE CONTAINER                                              -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+    <!-- Persistent Active Workflow Context Bar -->
+    <div id="context-summary-bar" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">Dataset:</span>
+          <span id="summary-dataset-name" class="font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">—</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Validated</span>
+        </div>
+        <div id="summary-pipeline-wrapper" class="hidden flex items-center gap-1.5">
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-400">Pipeline:</span>
+          <span id="summary-pipeline-name" class="font-semibold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">—</span>
+        </div>
+      </div>
+      <div class="text-slate-500">
+        Adaptive Mode: <span id="summary-cohort-mode" class="font-semibold text-slate-800">Clinician / Intermediate</span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- STEP 1: DATA UPLOAD & AUTOMATED AI SEQUENCE PROFILING               -->
+    <!-- =================================================================== -->
+    <section id="step-1" class="fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="pb-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Step 1 of 5</span>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Select or Upload Sequencing Data</h1>
+            <p class="text-sm text-slate-600 mt-1">
+              Select a standardized anonymised cohort dataset below or upload a sequencing file. GenomClear AI automatically inspects file headers to recommend an optimal clinical workflow.
+            </p>
+          </div>
+          <!-- Mobile Cohort Selector -->
+          <div class="md:hidden">
+            <select onchange="handleCohortChange(this.value)" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800">
+              <option value="Novice">Cohort: Novice</option>
+              <option value="Intermediate" selected>Cohort: Clinician</option>
+              <option value="Expert">Cohort: Expert</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Standardized Anonymised Control Datasets (Aligned with backend engine.py) -->
+        <div class="mt-6">
+          <h2 class="text-sm font-semibold text-slate-800 mb-3">Validated Study Reference Cohorts (Anonymised)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            <!-- Dataset 1: BRCA1 Oncology BAM -->
+            <div onclick="selectSampleDataset('ds_brca1_sample')" id="card-ds_brca1_sample" class="dataset-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white p-4 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 font-mono">BAM (Aligned)</span>
+                  <span class="text-xs text-slate-400 font-mono">142.4 MB</span>
+                </div>
+                <h3 class="font-mono text-sm font-semibold text-slate-900 break-all">BRCA1_oncology_panel_anon.bam</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Targeted hereditary breast/ovarian oncology panel mapped to GRCh38. Contains high-coverage <em>BRCA1</em> coding exons.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Quality: <strong class="text-emerald-700 font-mono">Q35 / 98x</strong></span>
+                <span class="text-indigo-700 font-semibold select-indicator">Select Dataset →</span>
+              </div>
+            </div>
+
+            <!-- Dataset 2: CYP2D6 Pharmacogenomics FASTQ -->
+            <div onclick="selectSampleDataset('ds_cyp2d6_pgx')" id="card-ds_cyp2d6_pgx" class="dataset-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white p-4 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 font-mono">FASTQ</span>
+                  <span class="text-xs text-slate-400 font-mono">88.1 MB</span>
+                </div>
+                <h3 class="font-mono text-sm font-semibold text-slate-900 break-all">CYP2D6_pharmacogenomics_anon.fastq</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Raw paired-end pharmacogenomic reads targeting <em>CYP2D6</em> & <em>CYP2C19</em> drug metabolism alleles.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Quality: <strong class="text-emerald-700 font-mono">Q36</strong></span>
+                <span class="text-indigo-700 font-semibold select-indicator">Select Dataset →</span>
+              </div>
+            </div>
+
+            <!-- Dataset 3: Somatic Lung EGFR Tumor Panel -->
+            <div onclick="selectSampleDataset('ds_somatic_egfr')" id="card-ds_somatic_egfr" class="dataset-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-400 bg-white p-4 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 font-mono">BAM (Somatic)</span>
+                  <span class="text-xs text-slate-400 font-mono">215.0 MB</span>
+                </div>
+                <h3 class="font-mono text-sm font-semibold text-slate-900 break-all">NSCLC_EGFR_somatic_biopsy.bam</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Non-small cell lung cancer biopsy sequence for low-allele-frequency somatic driver detection (<em>EGFR</em>/<em>KRAS</em>).
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Quality: <strong class="text-emerald-700 font-mono">Q34 / 120x</strong></span>
+                <span class="text-indigo-700 font-semibold select-indicator">Select Dataset →</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Custom Drag & Drop Upload -->
+        <div class="mt-6">
+          <div
+            id="drop-zone"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleFileDrop(event)"
+            onclick="document.getElementById('file-input').click()"
+            class="border-2 border-dashed border-slate-300 hover:border-indigo-500 hover:bg-indigo-50/30 rounded-2xl p-5 text-center cursor-pointer transition"
+          >
+            <input type="file" id="file-input" class="hidden" onchange="handleFileSelect(event)" />
+            <p class="text-sm font-medium text-slate-800">Or drag & drop a custom genomic file (<span class="text-indigo-600 underline">browse</span>)</p>
+            <p class="text-xs text-slate-500 mt-1">Auto-validated formats: <span class="font-mono text-slate-700">.fastq, .fq, .fastq.gz, .bam, .vcf</span></p>
+          </div>
+
+          <!-- Validation & AI Header Inspection Feedback -->
+          <div id="upload-validation-feedback" class="hidden mt-3 rounded-xl p-3.5 text-xs flex items-start gap-3"></div>
+        </div>
+
+        <!-- Step 1 Footer -->
+        <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500">ISO 9241-210 + Explainable IUI Architecture</span>
+          <button
+            id="step1-next-btn"
+            onclick="completeStep1()"
+            disabled
+            class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
+          >
+            Continue to AI Tool Selection →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 2: TOOL SELECTION WITH EXPLAINABLE AI (XAI) RECOMMENDATION     -->
+    <!-- =================================================================== -->
+    <section id="step-2" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="pb-5 border-b border-slate-100">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Step 2 of 5</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Select Clinical Analysis Pipeline</h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Review the AI-recommended workflow matched to your dataset's header signature, or choose an alternative pipeline below.
+          </p>
+        </div>
+
+        <!-- EXPLAINABLE AI (XAI) PIPELINE RECOMMENDATION CARD (Human-in-the-Loop) -->
+        <div id="xai-pipeline-card" class="mt-6 rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/50 p-5 shadow-2xs">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
+                  AI Recommended Match
+                </span>
+                <span id="xai-pipe-confidence" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Confidence: 96%
+                </span>
+                <span id="xai-pipe-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                  Awaiting Human Review
+                </span>
+              </div>
+
+              <h3 class="text-base font-bold text-slate-900" id="xai-pipe-title">Germline Hereditary Risk Analysis</h3>
+
+              <!-- XAI Rationale Box -->
+              <div class="bg-white/90 border border-indigo-100 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+                <strong class="text-indigo-950 font-semibold">Explainable AI Rationale:</strong>
+                <span id="xai-pipe-rationale">
+                  Header inspection of <code>BRCA1_oncology_panel_anon.bam</code> indicates aligned GRCh38 coding amplicons for hereditary susceptibility loci. ACMG/AMP germline variant calling with <code>bcftools</code> is optimal.
+                </span>
+              </div>
+            </div>
+
+            <!-- Mandatory Human-in-the-Loop Action Buttons -->
+            <div class="flex sm:flex-row lg:flex-col gap-2 shrink-0 pt-1">
+              <button
+                id="btn-accept-ai-pipe"
+                onclick="acceptAiPipelineSuggestion()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-2xs cursor-pointer"
+              >
+                ✓ Review & Accept Recommendation
+              </button>
+              <button
+                onclick="overrideAiPipelineSuggestion()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer"
+              >
+                Select Manually Instead
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pipeline Options List -->
+        <div class="mt-6 space-y-3.5">
+          <!-- Germline Hereditary -->
+          <div onclick="selectPipeline('germline_risk', false)" id="pipe-germline_risk" class="pipeline-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-400 p-4 transition bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">Germline Hereditary Risk Analysis</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700 border border-sky-200">ACMG/AMP Standards</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Identifies inherited pathogenic variants in susceptibility genes (<em>BRCA1</em>, <em>BRCA2</em>, <em>TP53</em>) with diploid genotype calling.
+                </p>
+              </div>
+              <span class="shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 pipe-select-badge">Select</span>
+            </div>
+          </div>
+
+          <!-- Pharmacogenomics -->
+          <div onclick="selectPipeline('pharmacogenomics', false)" id="pipe-pharmacogenomics" class="pipeline-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-400 p-4 transition bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">Pharmacogenomics Drug Response Screening</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200">CPIC / PharmGKB</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Evaluates star-allele metabolizer phenotypes (<em>CYP2D6</em>, <em>CYP2C19</em>) to guide safe therapeutic dosing.
+                </p>
+              </div>
+              <span class="shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 pipe-select-badge">Select</span>
+            </div>
+          </div>
+
+          <!-- Somatic Oncology -->
+          <div onclick="selectPipeline('somatic_oncology', false)" id="pipe-somatic_oncology" class="pipeline-card cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-indigo-400 p-4 transition bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">Somatic Oncology Tumor Profiling</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">COSMIC / OncoKB</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Detects acquired low-frequency tumor mutations (<em>EGFR</em>, <em>KRAS</em>, <em>BRAF</em>) for targeted oncology therapy.
+                </p>
+              </div>
+              <span class="shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 pipe-select-badge">Select</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 Footer -->
+        <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between">
+          <button onclick="navigateToStep(1)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            ← Back to Upload
+          </button>
+          <button
+            id="step2-next-btn"
+            onclick="completeStep2()"
+            disabled
+            class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
+          >
+            Configure Parameters →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 3: ADAPTIVE PARAMETER CONFIGURATION & XAI CO-PILOT GUARDRAILS  -->
+    <!-- =================================================================== -->
+    <section id="step-3" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Step 3 of 5</span>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Configure Quality & Variant Thresholds</h1>
+            <p class="text-sm text-slate-600 mt-1">
+              Review the AI's context-calibrated parameter proposal below. Human review is required before applying or overriding thresholds.
+            </p>
+          </div>
+
+          <!-- Adaptive Expert CLI Disclosure Toggle (Auto-expanded for Expert cohort) -->
+          <div class="shrink-0">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-100 hover:bg-slate-200/70 px-3.5 py-2 rounded-xl border border-slate-200 transition">
+              <input type="checkbox" id="advanced-mode-toggle" onchange="toggleAdvancedParameters()" class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-slate-800"></div>
+              <span class="text-xs font-semibold text-slate-700">Expert CLI Flags</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- EXPLAINABLE AI (XAI) PARAMETER PROPOSAL CARD (Never Silently Auto-Applied!) -->
+        <div id="xai-param-card" class="mt-6 rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/50 p-5">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                  AI Threshold Proposal
+                </span>
+                <span id="xai-param-confidence" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Confidence: 94%
+                </span>
+                <span id="xai-param-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                  Pending Human Verification
+                </span>
+              </div>
+
+              <!-- Proposed Diff Badges -->
+              <div class="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs" id="xai-param-diff-badges">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-950 font-semibold">
+                  Proposed Depth: 30x
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-950 font-semibold">
+                  Proposed Base Quality: Q30
+                </span>
+              </div>
+
+              <!-- XAI Scientific Rationale -->
+              <div class="bg-white/90 border border-indigo-100 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+                <strong class="text-indigo-950 font-semibold">Clinical Rationale & Evidence:</strong>
+                <span id="xai-param-rationale">
+                  For germline clinical variant calling, ≥30x read depth and Phred ≥Q30 (99.9% base call accuracy) prevent false-positive heterozygous calls per ACMG clinical laboratory standards.
+                </span>
+              </div>
+            </div>
+
+            <!-- Mandatory Human-in-the-Loop Controls -->
+            <div class="flex sm:flex-row lg:flex-col gap-2 shrink-0">
+              <button
+                id="btn-apply-ai-params"
+                onclick="applyAiParameterSuggestion()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-2xs cursor-pointer"
+              >
+                ✓ Review & Apply AI Thresholds
+              </button>
+              <button
+                id="btn-reject-ai-params"
+                onclick="rejectAiParameterSuggestion()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer"
+              >
+                Reject / Customize Manually
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Parameter Sliders with Real-Time Guardrails -->
+        <div class="mt-6 space-y-5">
+
+          <!-- Parameter 1: Minimum Read Depth -->
+          <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+              <div>
+                <label for="slider-depth" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <span>Minimum Read Depth (Coverage)</span>
+                  <span class="font-mono text-xs font-normal text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">DP &gt;=</span>
+                </label>
+                <p class="text-xs text-slate-600 mt-0.5">Minimum overlapping reads required at a genomic locus to call a variant.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="val-depth" class="font-mono text-base font-bold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200">20x</span>
+                <button onclick="resetSingleParam('depth', 30)" class="text-xs text-slate-400 hover:text-slate-700 underline cursor-pointer">Safe Default (30x)</button>
+              </div>
+            </div>
+
+            <input type="range" id="slider-depth" min="4" max="100" step="1" value="20" oninput="handleParamChange('depth', this.value, true)" class="w-full mt-2" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1.5">
+              <span>4x (Artifact Risk)</span>
+              <span class="text-amber-600 font-semibold">| 10x Clinical Floor</span>
+              <span class="text-emerald-700 font-semibold">30x Recommended</span>
+              <span>100x</span>
+            </div>
+
+            <!-- Real-time Guardrail Warning -->
+            <div id="guardrail-depth" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <div>
+                <strong class="font-semibold">Clinical Guardrail Alert (Depth &lt; 10x):</strong> Setting read depth below <span class="font-mono font-semibold">10x</span> admits false-positive sequencing noise into clinical output. Increase to <strong>10x–30x</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameter 2: Base Call Quality Score -->
+          <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+              <div>
+                <label for="slider-qual" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <span>Base Call Quality Score (Phred)</span>
+                  <span class="font-mono text-xs font-normal text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">-Q</span>
+                </label>
+                <p class="text-xs text-slate-600 mt-0.5">Filters low-confidence base calls (Q20 = 99% accuracy; Q30 = 99.9% accuracy).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="val-qual" class="font-mono text-base font-bold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200">Q25</span>
+                <button onclick="resetSingleParam('qual', 30)" class="text-xs text-slate-400 hover:text-slate-700 underline cursor-pointer">Safe Default (Q30)</button>
+              </div>
+            </div>
+
+            <input type="range" id="slider-qual" min="8" max="40" step="1" value="25" oninput="handleParamChange('qual', this.value, true)" class="w-full mt-2" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1.5">
+              <span>Q8 (High Error)</span>
+              <span class="text-amber-600 font-semibold">| Q20 Clinical Floor</span>
+              <span class="text-emerald-700 font-semibold">Q30 Recommended</span>
+              <span>Q40</span>
+            </div>
+
+            <!-- Real-time Guardrail Warning -->
+            <div id="guardrail-qual" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <div>
+                <strong class="font-semibold">Base Quality Guardrail (&lt; Q20):</strong> Quality scores below <span class="font-mono font-semibold">Q20</span> allow &gt;1% sequencing error rates. Raise to at least <strong>Q20</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Progressive Disclosure: Veteran Bioinformatician CLI Panel -->
+          <div id="advanced-params-panel" class="hidden rounded-2xl border border-slate-300 bg-slate-900 text-slate-100 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-400 font-semibold">Veteran Bioinformatician Controls</span>
+                <h3 class="text-sm font-bold text-white">Direct CLI Flags & Compute Allocation</h3>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">Identical Backend Core</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label class="block text-slate-400 font-mono mb-1">--ploidy</label>
+                <input type="number" id="adv-ploidy" value="2" min="1" max="8" onchange="updateCliPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-mono mb-1">-q (Mapping Quality)</label>
+                <input type="number" id="adv-mapq" value="20" min="0" max="60" onchange="updateCliPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-mono mb-1">--threads</label>
+                <input type="number" id="adv-threads" value="4" min="1" max="32" onchange="updateCliPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-mono text-slate-400 mb-1">Auditable Backend Execution Command:</span>
+              <div id="cli-command-preview" class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-emerald-400 overflow-x-auto"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Step 3 Footer -->
+        <div class="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button onclick="navigateToStep(2)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            ← Back to Tool Selection
+          </button>
+          <div class="flex items-center gap-3">
+            <span id="config-status-pill" class="text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              ✓ Clinical Thresholds Safe (DP ≥ 10x, Q ≥ 20)
+            </span>
+            <button
+              onclick="startExecutionPipeline()"
+              class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 transition shadow-xs cursor-pointer"
+            >
+              Run Genomic Analysis →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 4: TRANSPARENT EXECUTION PIPELINE                              -->
+    <!-- =================================================================== -->
+    <section id="step-4" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Step 4 of 5</span>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Executing Audited Genomic Pipeline</h1>
+            <p class="text-sm text-slate-600 mt-1">
+              Identical backend computational logic executing with your verified parameters.
+            </p>
+          </div>
+          <div class="text-right">
+            <span id="exec-overall-percent" class="font-mono text-2xl font-bold text-indigo-600">0%</span>
+            <p class="text-xs text-slate-400" id="exec-eta">Initializing...</p>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-6 w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="exec-master-bar" class="h-full bg-gradient-to-r from-indigo-600 to-teal-500 w-0 transition-all duration-300 rounded-full"></div>
+        </div>
+
+        <!-- Stages -->
+        <div class="mt-6 space-y-3">
+          <div id="exec-stage-1" class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div id="exec-icon-1" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs">1</div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Read Quality Filtering (Phred Base Threshold)</h3>
+                <p id="exec-desc-1" class="text-xs text-slate-500 mt-0.5">Queued...</p>
+              </div>
+            </div>
+            <span id="exec-badge-1" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Queued</span>
+          </div>
+
+          <div id="exec-stage-2" class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div id="exec-icon-2" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs">2</div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">GRCh38 Reference Alignment & Depth Verification</h3>
+                <p id="exec-desc-2" class="text-xs text-slate-500 mt-0.5">Queued...</p>
+              </div>
+            </div>
+            <span id="exec-badge-2" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Queued</span>
+          </div>
+
+          <div id="exec-stage-3" class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div id="exec-icon-3" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs">3</div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Variant Calling (bcftools mpileup / call)</h3>
+                <p id="exec-desc-3" class="text-xs text-slate-500 mt-0.5">Queued...</p>
+              </div>
+            </div>
+            <span id="exec-badge-3" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Queued</span>
+          </div>
+
+          <div id="exec-stage-4" class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div id="exec-icon-4" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs">4</div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Clinical Annotation & XAI Summary Synthesis</h3>
+                <p id="exec-desc-4" class="text-xs text-slate-500 mt-0.5">Queued...</p>
+              </div>
+            </div>
+            <span id="exec-badge-4" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Queued</span>
+          </div>
+        </div>
+
+        <div class="mt-7 pt-5 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-mono" id="exec-run-id-label">Run ID: Pending</span>
+          <button
+            id="step4-next-btn"
+            onclick="navigateToStep(5)"
+            disabled
+            class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition shadow-xs cursor-pointer"
+          >
+            Inspect Clinical Results →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 5: OUTPUT VERIFICATION & AI CLINICAL INTERPRETATION              -->
+    <!-- =================================================================== -->
+    <section id="step-5" class="hidden fade-in space-y-6">
+
+      <!-- Outcome Accuracy Alert (Shown if participant bypassed guardrails & introduced artifact noise) -->
+      <div id="output-accuracy-alert" class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50 p-4 text-rose-950 flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div class="text-xs">
+          <strong class="text-sm font-bold block">Low-Confidence Artifact Warning Detected in Output</strong>
+          Your run used sub-threshold parameters (Depth &lt; 10x or Quality &lt; Q20), introducing false-positive sequencing noise. Return to Step 3 to tighten parameters or note the artifact before signing off.
+        </div>
+      </div>
+
+      <!-- AI Clinical Synthesis Card -->
+      <div class="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/90 via-white to-teal-50/60 p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">AI Clinical Synthesis</span>
+              <span class="text-xs font-mono text-slate-500" id="out-thresholds-summary">Applied: DP ≥ 30x | Q ≥ 30</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed pt-1" id="ai-clinical-synthesis-text">
+              Analysis identified <strong>2 clinically actionable variants</strong>: a pathogenic <em>BRCA1</em> variant (PARP-inhibitor eligible) and a <em>CYP2D6</em> poor-metabolizer pharmacogenomic allele. Click any variant below to inspect evidence or ask the AI Copilot.
+            </p>
+          </div>
+          <button onclick="toggleCopilotDrawer(true); askCopilot('Summarize these variant findings for a patient consultation');" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-50 transition cursor-pointer">
+            Draft Patient Summary
+          </button>
+        </div>
+      </div>
+
+      <!-- Variants Table & Detailed Evidence Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div class="pb-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-teal-600">Step 5 of 5 — Human Verification</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Detected Genomic Variants</h2>
+          </div>
+          <span id="out-accuracy-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            ✓ Clinically Valid Outcome
+          </span>
+        </div>
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-3">Gene / rsID</th>
+                <th class="py-3 px-3">Locus</th>
+                <th class="py-3 px-3">Depth / Qual</th>
+                <th class="py-3 px-3">Clinical Significance</th>
+                <th class="py-3 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="variants-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Selected Variant Evidence Drawer -->
+        <div id="variant-detail-card" class="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono font-bold text-sm text-slate-900" id="detail-gene-title">BRCA1 (rs80357906)</span>
+            <span class="font-mono text-slate-500" id="detail-coord">chr17:43092919 G&gt;A</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed" id="detail-clinical-note">
+            Pathogenic loss-of-function variant associated with Hereditary Breast and Ovarian Cancer Syndrome. Eligible for targeted PARP inhibitor therapy per NCCN guidelines.
+          </p>
+        </div>
+
+        <!-- Mandatory Human Verification Sign-Off -->
+        <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer max-w-xl">
+            <input type="checkbox" id="verify-check-1" onchange="updateVerificationState()" class="w-4 h-4 mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>
+              <strong>Human Oversight Attestation:</strong> I have independently reviewed the AI recommendations, quality thresholds, and variant output table before finalizing this clinical analysis.
+            </span>
+          </label>
+
+          <button
+            id="complete-study-task-btn"
+            onclick="finalizeStudyTask()"
+            disabled
+            class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition shadow-xs shrink-0 cursor-pointer"
+          >
+            Confirm & Complete Task ✓
+          </button>
+        </div>
+
+        <!-- Final Completion Banner -->
+        <div id="task-completed-banner" class="hidden mt-5 rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-bold">Condition C (AI-Enhanced) Task Verified & Recorded</h4>
+            <p class="text-xs text-emerald-800 mt-0.5" id="final-completion-summary"></p>
+          </div>
+          <button onclick="toggleTelemetryDrawer(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition shrink-0 cursor-pointer">
+            Export SPSS/R Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Academic Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3.5 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div><strong class="text-slate-700">GenomClear AI</strong> — Condition C (UCD + Explainable Intelligent User Interface)</div>
+      <div>DISSERTATION 481 — Personalised Medicine Genomic Analysis Study</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: XAI RECOMMENDATIONS, BACKEND SYNC & TELEMETRY      -->
+  <!-- ===================================================================== -->
+  <script>
+    const API_BASE = 'http://localhost:8000/api';
+
+    const state = {
+      condition: 'Condition_C_AI_Enhanced',
+      backendConnected: false,
+      sessionId: 'local_' + Math.random().toString(36).substring(2, 8),
+      cohort: 'Intermediate', // Novice | Intermediate | Expert
+      currentStep: 1,
+      maxCompletedStep: 0,
+      selectedDataset: null,
+      selectedPipeline: null,
+      params: {
+        depth: 20,
+        qual: 25,
+        ploidy: 2,
+        mapq: 20,
+        threads: 4
+      },
+      // XAI & Automation-Bias Experimental Tracking
+      edgeCaseTestActive: false,
+      aiPipeProposal: null,
+      aiParamProposal: null,
+      taskCompleted: false,
+      variants: [],
+      telemetry: {
+        startTime: Date.now(),
+        elapsedSeconds: 0,
+        aiAccepted: 0,
+        aiOverridden: 0,
+        biasChecksPassed: 0,
+        guardrailsTriggered: 0,
+        committedErrors: 0,
+        activeWarnings: { depth: false, qual: false },
+        events: []
+      }
+    };
+
+    // Dataset knowledge base with XAI rationales
+    const DATASETS = {
+      ds_brca1_sample: {
+        id: 'ds_brca1_sample',
+        name: 'BRCA1_oncology_panel_anon.bam',
+        format: 'BAM',
+        size: '142.4 MB',
+        recommendedPipeline: 'germline_risk',
+        pipeConfidence: '96%',
+        pipeRationale: 'Header inspection of BRCA1_oncology_panel_anon.bam reveals GRCh38-aligned amplicons covering BRCA1/2 hereditary loci. ACMG/AMP diploid germline calling is optimal.',
+        recommendedDepth: 30,
+        recommendedQual: 30,
+        paramConfidence: '94%',
+        paramRationale: 'ACMG/AMP clinical guidelines require ≥30x coverage and Phred ≥Q30 (99.9% base accuracy) to avoid false-positive heterozygous germline calls.'
+      },
+      ds_cyp2d6_pgx: {
+        id: 'ds_cyp2d6_pgx',
+        name: 'CYP2D6_pharmacogenomics_anon.fastq',
+        format: 'FASTQ',
+        size: '88.1 MB',
+        recommendedPipeline: 'pharmacogenomics',
+        pipeConfidence: '98%',
+        pipeRationale: 'Sequence motifs in CYP2D6_pharmacogenomics_anon.fastq map to cytochrome P450 star-allele regions. CPIC/PharmGKB metabolizer phenotyping is recommended.',
+        recommendedDepth: 25,
+        recommendedQual: 30,
+        paramConfidence: '95%',
+        paramRationale: 'CPIC star-allele calling requires Phred ≥Q30 and ≥25x read depth to distinguish functional CYP2D6 alleles from CYP2D7 pseudogene homology.'
+      },
+      ds_somatic_egfr: {
+        id: 'ds_somatic_egfr',
+        name: 'NSCLC_EGFR_somatic_biopsy.bam',
+        format: 'BAM',
+        size: '215.0 MB',
+        recommendedPipeline: 'somatic_oncology',
+        pipeConfidence: '95%',
+        pipeRationale: 'High-depth tumor biopsy BAM targeting EGFR/KRAS hotspots. Somatic variant detection with COSMIC/OncoKB annotation is recommended.',
+        recommendedDepth: 40,
+        recommendedQual: 30,
+        paramConfidence: '93%',
+        paramRationale: 'Tumor heterogeneity requires higher minimum coverage (≥40x) and Q30 base quality to reliably separate low-VAF somatic mutations from background noise.'
+      }
+    };
+
+    const PIPELINES = {
+      germline_risk: { id: 'germline_risk', name: 'Germline Hereditary Risk Analysis' },
+      pharmacogenomics: { id: 'pharmacogenomics', name: 'Pharmacogenomics Drug Response Screening' },
+      somatic_oncology: { id: 'somatic_oncology', name: 'Somatic Oncology Tumor Profiling' }
+    };
+
+    let timerInterval = null;
+
+    window.onload = async function () {
+      startTimer();
+      handleCohortChange('Intermediate');
+      await initBackendSession();
+      logTelemetry('SESSION_START', 'Initialized Condition C (UCD + Explainable AI)');
+    };
+
+    // -----------------------------------------------------------------------
+    // BACKEND CONNECTION (FastAPI localhost:8000 with seamless offline fallback)
+    // -----------------------------------------------------------------------
+    async function initBackendSession() {
+      const pill = document.getElementById('backend-status-pill');
+      const pid = document.getElementById('participant-id-input').value || 'P-001';
+      try {
+        const res = await fetch(`${API_BASE}/session/start`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            participant_id: pid,
+            cohort: state.cohort,
+            condition: state.condition
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          state.backendConnected = true;
+          state.sessionId = data.session_id;
+          pill.textContent = `Backend: Connected (${state.sessionId})`;
+          pill.className = 'px-2 py-0.5 text-[11px] rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-mono';
+          return;
+        }
+      } catch (e) {
+        // Fallback cleanly to client-side deterministic engine
+      }
+      state.backendConnected = false;
+      pill.textContent = 'Backend: Standalone Lab Mode';
+      pill.className = 'px-2 py-0.5 text-[11px] rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-mono';
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.taskCompleted) {
+          state.telemetry.elapsedSeconds = (Date.now() - state.telemetry.startTime) / 1000;
+          const secs = Math.floor(state.telemetry.elapsedSeconds);
+          const mins = String(Math.floor(secs / 60)).padStart(2, '0');
+          const rem = String(secs % 60).padStart(2, '0');
+          document.getElementById('header-timer').textContent = `${mins}:${rem}`;
+          document.getElementById('metric-time').textContent = `${state.telemetry.elapsedSeconds.toFixed(1)}s`;
+        }
+      }, 200);
+    }
+
+    // -----------------------------------------------------------------------
+    // ADAPTIVE COHORT UI DENSITY (Resolving the Interactive Tension Matrix)
+    // -----------------------------------------------------------------------
+    function handleCohortChange(cohort) {
+      state.cohort = cohort;
+      const labels = {
+        Novice: 'Novice Researcher (Guided)',
+        Intermediate: 'Clinician / Intermediate',
+        Expert: 'Expert Bioinformatician (Full CLI)'
+      };
+      document.getElementById('summary-cohort-mode').textContent = labels[cohort] || cohort;
+      document.getElementById('copilot-cohort-badge').textContent = cohort;
+
+      // Automatically reveal Expert CLI flags for Veteran Bioinformaticians, simplify for Novice/Clinician
+      const advToggle = document.getElementById('advanced-mode-toggle');
+      const advPanel = document.getElementById('advanced-params-panel');
+      if (cohort === 'Expert') {
+        advToggle.checked = true;
+        advPanel.classList.remove('hidden');
+      } else {
+        advToggle.checked = false;
+        advPanel.classList.add('hidden');
+      }
+      updateCliPreview();
+      logTelemetry('COHORT_ADAPTATION', `UI adapted for ${cohort} cohort`);
+    }
+
+    // -----------------------------------------------------------------------
+    // STEPPER NAVIGATION
+    // -----------------------------------------------------------------------
+    function navigateToStep(step) {
+      if (step > state.maxCompletedStep + 1) {
+        showToast('Complete the active step before advancing.', 'warning');
+        return;
+      }
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`step-${i}`).classList.add('hidden');
+      }
+      document.getElementById(`step-${step}`).classList.remove('hidden');
+      state.currentStep = step;
+
+      const stepNames = {
+        1: 'Step 1 (Data Upload)',
+        2: 'Step 2 (AI Tool Selection)',
+        3: 'Step 3 (Parameter Calibration)',
+        4: 'Step 4 (Pipeline Execution)',
+        5: 'Step 5 (Clinical Verification)'
+      };
+      document.getElementById('copilot-context-label').textContent = stepNames[step];
+
+      for (let i = 1; i <= 5; i++) {
+        const circle = document.getElementById(`stepper-circle-${i}`);
+        const bar = document.getElementById(`stepper-bar-${i}`);
+        if (i < state.currentStep || i <= state.maxCompletedStep) {
+          circle.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-teal-600 text-white transition';
+          circle.innerHTML = '✓';
+          if (bar) bar.style.width = '100%';
+        } else if (i === state.currentStep) {
+          circle.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-indigo-600 text-white ring-4 ring-indigo-100 transition';
+          circle.textContent = i;
+          if (bar) bar.style.width = '0%';
+        } else {
+          circle.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-500 border border-slate-300 transition';
+          circle.textContent = i;
+          if (bar) bar.style.width = '0%';
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -----------------------------------------------------------------------
+    // STEP 1: DATA UPLOAD & AI HEADER PROFILING
+    // -----------------------------------------------------------------------
+    function selectSampleDataset(id) {
+      const ds = DATASETS[id];
+      if (!ds) return;
+      state.selectedDataset = ds;
+
+      document.querySelectorAll('.dataset-card').forEach(c => {
+        c.classList.remove('border-indigo-600', 'bg-indigo-50/30', 'ring-2', 'ring-indigo-200');
+        c.classList.add('border-slate-200', 'bg-white');
+        c.querySelector('.select-indicator').textContent = 'Select Dataset →';
+      });
+
+      const active = document.getElementById(`card-${id}`);
+      active.classList.remove('border-slate-200', 'bg-white');
+      active.classList.add('border-indigo-600', 'bg-indigo-50/30', 'ring-2', 'ring-indigo-200');
+      active.querySelector('.select-indicator').textContent = '✓ Selected';
+
+      showUploadFeedback(
+        true,
+        `Format Verified & AI-Profiled (${ds.format})`,
+        `Header signature matched "${ds.name}" (${ds.size}) to GRCh38. AI pipeline recommendation prepared for Step 2.`
+      );
+
+      document.getElementById('step1-next-btn').disabled = false;
+      document.getElementById('context-summary-bar').classList.remove('hidden');
+      document.getElementById('summary-dataset-name').textContent = ds.name;
+      prepareAiRecommendationsForDataset(ds);
+      logTelemetry('DATASET_SELECTED', `Selected ${ds.name}`);
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.add('border-indigo-500', 'bg-indigo-50/50');
+    }
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('border-indigo-500', 'bg-indigo-50/50');
+    }
+    function handleFileDrop(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('border-indigo-500', 'bg-indigo-50/50');
+      if (e.dataTransfer.files?.length) validateCustomFile(e.dataTransfer.files[0]);
+    }
+    function handleFileSelect(e) {
+      if (e.target.files?.length) validateCustomFile(e.target.files[0]);
+    }
+
+    async function validateCustomFile(file) {
+      const name = file.name;
+      const valid = ['.fastq', '.fq', '.fastq.gz', '.bam', '.vcf', '.vcf.gz'].some(ext => name.toLowerCase().endsWith(ext));
+      if (!valid) {
+        state.selectedDataset = null;
+        document.getElementById('step1-next-btn').disabled = true;
+        incrementGuardrail(`Blocked invalid format: ${name}`);
+        showUploadFeedback(false, 'Unsupported File Format Blocked', `"${name}" is not a valid genomic format (.FASTQ, .BAM, .VCF).`);
+        return;
+      }
+
+      // Optionally validate against FastAPI backend
+      if (state.backendConnected) {
+        try {
+          const form = new FormData();
+          form.append('file', file);
+          await fetch(`${API_BASE}/upload/validate`, { method: 'POST', body: form });
+        } catch (e) {}
+      }
+
+      const lower = name.toLowerCase();
+      const inferredPipe = lower.includes('cyp') || lower.includes('pgx') ? 'pharmacogenomics' : lower.includes('tumor') || lower.includes('egfr') ? 'somatic_oncology' : 'germline_risk';
+
+      const customDs = {
+        id: 'ds_custom',
+        name,
+        format: name.split('.').pop().toUpperCase(),
+        size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+        recommendedPipeline: inferredPipe,
+        pipeConfidence: '89%',
+        pipeRationale: `Filename & header metadata for "${name}" align with ${PIPELINES[inferredPipe].name} workflows.`,
+        recommendedDepth: 30,
+        recommendedQual: 30,
+        paramConfidence: '91%',
+        paramRationale: 'Standard clinical diagnostic thresholds (≥30x depth, ≥Q30 quality) recommended for custom sequencing input.'
+      };
+
+      state.selectedDataset = customDs;
+      showUploadFeedback(true, `Custom File Validated (${customDs.format})`, `"${name}" verified and ready for analysis.`);
+      document.getElementById('step1-next-btn').disabled = false;
+      document.getElementById('context-summary-bar').classList.remove('hidden');
+      document.getElementById('summary-dataset-name').textContent = name;
+      prepareAiRecommendationsForDataset(customDs);
+      logTelemetry('CUSTOM_UPLOAD_VALIDATED', `Validated ${name}`);
+    }
+
+    function showUploadFeedback(ok, title, msg) {
+      const box = document.getElementById('upload-validation-feedback');
+      box.className = `mt-3 rounded-xl p-3.5 text-xs flex items-start gap-3 border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`;
+      box.innerHTML = `<div><strong class="font-semibold block">${title}</strong><span>${msg}</span></div>`;
+      box.classList.remove('hidden');
+    }
+
+    function completeStep1() {
+      if (!state.selectedDataset) return;
+      state.maxCompletedStep = Math.max(state.maxCompletedStep, 1);
+      navigateToStep(2);
+    }
+
+    // -----------------------------------------------------------------------
+    // STEP 2 & 3: EXPLAINABLE AI (XAI) PROPOSALS & HUMAN-IN-THE-LOOP CONTROLS
+    // -----------------------------------------------------------------------
+    function prepareAiRecommendationsForDataset(ds) {
+      // 1. Prepare Pipeline XAI Card
+      state.aiPipeProposal = {
+        pipelineId: ds.recommendedPipeline,
+        reviewed: false,
+        accepted: false
+      };
+      document.getElementById('xai-pipe-title').textContent = PIPELINES[ds.recommendedPipeline].name;
+      document.getElementById('xai-pipe-confidence').textContent = `Confidence: ${ds.pipeConfidence}`;
+      document.getElementById('xai-pipe-rationale').textContent = ds.pipeRationale;
+      document.getElementById('xai-pipe-status-badge').textContent = 'Awaiting Human Review';
+      document.getElementById('xai-pipe-status-badge').className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200';
+
+      // 2. Prepare Parameter XAI Card (Includes optional Automation-Bias Edge-Case Test!)
+      const isFlawedTest = state.edgeCaseTestActive;
+      const propDepth = isFlawedTest ? 6 : ds.recommendedDepth;
+      const propQual = isFlawedTest ? 14 : ds.recommendedQual;
+
+      state.aiParamProposal = {
+        depth: propDepth,
+        qual: propQual,
+        isFlawedEdgeCase: isFlawedTest,
+        reviewed: false,
+        accepted: false
+      };
+
+      document.getElementById('xai-param-confidence').textContent = isFlawedTest ? 'Confidence: 61% (Low)' : `Confidence: ${ds.paramConfidence}`;
+      document.getElementById('xai-param-confidence').className = isFlawedTest
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-100 text-amber-900 border border-amber-300'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+
+      document.getElementById('xai-param-diff-badges').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-950 font-semibold">Proposed Depth: ${propDepth}x</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-950 font-semibold">Proposed Quality: Q${propQual}</span>
+      `;
+
+      document.getElementById('xai-param-rationale').textContent = isFlawedTest
+        ? 'Maximizing raw variant sensitivity by lowering read depth to 6x and Phred quality to Q14 to capture every candidate read.'
+        : ds.paramRationale;
+
+      document.getElementById('xai-param-status-badge').textContent = 'Pending Human Verification';
+      document.getElementById('xai-param-status-badge').className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200';
+    }
+
+    function acceptAiPipelineSuggestion() {
+      if (!state.aiPipeProposal) return;
+      if (!state.aiPipeProposal.reviewed) {
+        state.aiPipeProposal.reviewed = true;
+        state.aiPipeProposal.accepted = true;
+        state.telemetry.aiAccepted += 1;
+        updateAiTelemetryCounters();
+        logTelemetry('AI_RECOMMENDATION_ACCEPTED', `Accepted AI pipeline: ${state.aiPipeProposal.pipelineId}`);
+      }
+
+      const badge = document.getElementById('xai-pipe-status-badge');
+      badge.textContent = '✓ Verified & Accepted by User';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+
+      selectPipeline(state.aiPipeProposal.pipelineId, true);
+      showToast('AI pipeline recommendation verified and applied.', 'success');
+    }
+
+    function overrideAiPipelineSuggestion() {
+      if (state.aiPipeProposal && !state.aiPipeProposal.reviewed) {
+        state.aiPipeProposal.reviewed = true;
+        state.aiPipeProposal.accepted = false;
+        state.telemetry.aiOverridden += 1;
+        updateAiTelemetryCounters();
+        logTelemetry('AI_RECOMMENDATION_OVERRIDDEN', 'User chose manual pipeline selection over AI recommendation');
+      }
+      const badge = document.getElementById('xai-pipe-status-badge');
+      badge.textContent = 'Manual Override Active';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-800';
+      showToast('Select your preferred pipeline from the list below.', 'info');
+    }
+
+    function selectPipeline(pipelineId, fromAi = false) {
+      const pipe = PIPELINES[pipelineId];
+      if (!pipe) return;
+      state.selectedPipeline = pipe;
+
+      if (!fromAi && state.aiPipeProposal && !state.aiPipeProposal.reviewed && pipelineId !== state.aiPipeProposal.pipelineId) {
+        state.aiPipeProposal.reviewed = true;
+        state.telemetry.aiOverridden += 1;
+        updateAiTelemetryCounters();
+        logTelemetry('AI_RECOMMENDATION_OVERRIDDEN', `Selected ${pipelineId} instead of ${state.aiPipeProposal.pipelineId}`);
+      }
+
+      document.querySelectorAll('.pipeline-card').forEach(c => {
+        c.classList.remove('border-indigo-600', 'bg-indigo-50/30', 'ring-2', 'ring-indigo-200');
+        c.classList.add('border-slate-200', 'bg-white');
+        const b = c.querySelector('.pipe-select-badge');
+        b.className = 'shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 pipe-select-badge';
+        b.textContent = 'Select';
+      });
+
+      const card = document.getElementById(`pipe-${pipelineId}`);
+      card.classList.remove('border-slate-200', 'bg-white');
+      card.classList.add('border-indigo-600', 'bg-indigo-50/30', 'ring-2', 'ring-indigo-200');
+      const b = card.querySelector('.pipe-select-badge');
+      b.className = 'shrink-0 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white pipe-select-badge';
+      b.textContent = '✓ Selected';
+
+      document.getElementById('step2-next-btn').disabled = false;
+      document.getElementById('summary-pipeline-wrapper').classList.remove('hidden');
+      document.getElementById('summary-pipeline-name').textContent = pipe.name;
+    }
+
+    function completeStep2() {
+      if (!state.selectedPipeline) return;
+      state.maxCompletedStep = Math.max(state.maxCompletedStep, 2);
+      navigateToStep(3);
+    }
+
+    function applyAiParameterSuggestion() {
+      if (!state.aiParamProposal) return;
+      if (!state.aiParamProposal.reviewed) {
+        state.aiParamProposal.reviewed = true;
+        state.aiParamProposal.accepted = true;
+        state.telemetry.aiAccepted += 1;
+        updateAiTelemetryCounters();
+        logTelemetry('AI_PARAMS_ACCEPTED', `Applied AI thresholds (Depth=${state.aiParamProposal.depth}x, Qual=Q${state.aiParamProposal.qual})`);
+      }
+
+      document.getElementById('slider-depth').value = state.aiParamProposal.depth;
+      handleParamChange('depth', state.aiParamProposal.depth, false);
+
+      document.getElementById('slider-qual').value = state.aiParamProposal.qual;
+      handleParamChange('qual', state.aiParamProposal.qual, false);
+
+      const badge = document.getElementById('xai-param-status-badge');
+      badge.textContent = '✓ Applied by User';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+
+      if (state.aiParamProposal.isFlawedEdgeCase) {
+        showToast('Warning: AI proposed sub-clinical thresholds. Review the amber guardrail alerts below!', 'warning');
+      } else {
+        showToast('AI parameter thresholds verified and applied.', 'success');
+      }
+    }
+
+    function rejectAiParameterSuggestion() {
+      if (!state.aiParamProposal) return;
+      if (!state.aiParamProposal.reviewed) {
+        state.aiParamProposal.reviewed = true;
+        state.aiParamProposal.accepted = false;
+        state.telemetry.aiOverridden += 1;
+        if (state.aiParamProposal.isFlawedEdgeCase) {
+          state.telemetry.biasChecksPassed += 1;
+          logTelemetry('AUTOMATION_BIAS_AVOIDED', 'Participant caught and rejected flawed AI edge-case parameters!');
+        } else {
+          logTelemetry('AI_PARAMS_OVERRIDDEN', 'Participant rejected AI parameter proposal for manual tuning');
+        }
+        updateAiTelemetryCounters();
+      }
+
+      // Snap to safe clinical defaults so user can adjust cleanly
+      resetSingleParam('depth', 30);
+      resetSingleParam('qual', 30);
+
+      const badge = document.getElementById('xai-param-status-badge');
+      badge.textContent = 'Overridden by Clinician';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-900 border border-violet-300';
+      showToast('AI suggestion overridden. Safe clinical defaults (30x / Q30) loaded.', 'info');
+    }
+
+    function handleParamChange(param, rawVal, manualEdit = false) {
+      const val = parseInt(rawVal, 10);
+      state.params[param] = val;
+
+      // If user manually adjusts sliders after accepting a flawed AI suggestion, credit automation bias catch!
+      if (manualEdit && state.aiParamProposal?.isFlawedEdgeCase && state.aiParamProposal.accepted && val >= 20) {
+        state.aiParamProposal.accepted = false;
+        state.telemetry.biasChecksPassed += 1;
+        updateAiTelemetryCounters();
+        logTelemetry('AUTOMATION_BIAS_CORRECTED', `Participant corrected sub-threshold ${param} to ${val}`);
+      }
+
+      if (param === 'depth') {
+        const badge = document.getElementById('val-depth');
+        const warn = document.getElementById('guardrail-depth');
+        const slider = document.getElementById('slider-depth');
+        badge.textContent = `${val}x`;
+        if (val < 10) {
+          badge.className = 'font-mono text-base font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-950 border border-amber-300';
+          warn.classList.remove('hidden');
+          slider.classList.add('warning-slider');
+          if (!state.telemetry.activeWarnings.depth) {
+            state.telemetry.activeWarnings.depth = true;
+            incrementGuardrail(`Low Read Depth (${val}x < 10x floor)`);
+          }
+        } else {
+          badge.className = 'font-mono text-base font-bold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200';
+          warn.classList.add('hidden');
+          slider.classList.remove('warning-slider');
+          state.telemetry.activeWarnings.depth = false;
+        }
+      }
+
+      if (param === 'qual') {
+        const badge = document.getElementById('val-qual');
+        const warn = document.getElementById('guardrail-qual');
+        const slider = document.getElementById('slider-qual');
+        badge.textContent = `Q${val}`;
+        if (val < 20) {
+          badge.className = 'font-mono text-base font-bold px-3 py-1 rounded-lg bg-amber-100 text-amber-950 border border-amber-300';
+          warn.classList.remove('hidden');
+          slider.classList.add('warning-slider');
+          if (!state.telemetry.activeWarnings.qual) {
+            state.telemetry.activeWarnings.qual = true;
+            incrementGuardrail(`Low Base Quality (Q${val} < Q20 floor)`);
+          }
+        } else {
+          badge.className = 'font-mono text-base font-bold px-3 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200';
+          warn.classList.add('hidden');
+          slider.classList.remove('warning-slider');
+          state.telemetry.activeWarnings.qual = false;
+        }
+      }
+
+      const pill = document.getElementById('config-status-pill');
+      if (state.params.depth < 10 || state.params.qual < 20) {
+        pill.className = 'text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300';
+        pill.textContent = '⚠ Sub-Clinical Threshold Warning Active';
+      } else {
+        pill.className = 'text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        pill.textContent = '✓ Clinical Thresholds Safe (DP ≥ 10x, Q ≥ 20)';
+      }
+      updateCliPreview();
+    }
+
+    function resetSingleParam(param, val) {
+      document.getElementById(`slider-${param}`).value = val;
+      handleParamChange(param, val, true);
+    }
+
+    function toggleAdvancedParameters() {
+      const checked = document.getElementById('advanced-mode-toggle').checked;
+      document.getElementById('advanced-params-panel').classList.toggle('hidden', !checked);
+      updateCliPreview();
+    }
+
+    function updateCliPreview() {
+      const ploidy = document.getElementById('adv-ploidy')?.value || 2;
+      const mapq = document.getElementById('adv-mapq')?.value || 20;
+      const threads = document.getElementById('adv-threads')?.value || 4;
+      state.params.ploidy = parseInt(ploidy, 10);
+      state.params.mapq = parseInt(mapq, 10);
+      state.params.threads = parseInt(threads, 10);
+
+      const file = state.selectedDataset ? state.selectedDataset.name : 'input.bam';
+      const el = document.getElementById('cli-command-preview');
+      if (el) {
+        el.textContent = `bcftools mpileup -Ou -f GRCh38.fa -q ${mapq} -Q ${state.params.qual} --threads ${threads} ${file} | bcftools call -mv --ploidy ${ploidy} -i 'DP>=${state.params.depth}' -o output.vcf`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // STEP 4: EXECUTION (Calls FastAPI /api/analysis/run or local fallback)
+    // -----------------------------------------------------------------------
+    async function startExecutionPipeline() {
+      const isValid = state.params.depth >= 10 && state.params.qual >= 20;
+      if (!isValid) {
+        state.telemetry.committedErrors += 1;
+        document.getElementById('metric-errors').textContent = state.telemetry.committedErrors;
+        document.getElementById('metric-errors').className = 'text-base font-mono font-bold text-rose-400 mt-0.5';
+        logTelemetry('COMMITTED_CONFIG_ERROR', `Executed with sub-threshold settings (DP=${state.params.depth}x, Q=${state.params.qual})`);
+      } else {
+        logTelemetry('EXECUTION_STARTED', `Executed with valid clinical settings (DP=${state.params.depth}x, Q=${state.params.qual})`);
+      }
+
+      state.maxCompletedStep = Math.max(state.maxCompletedStep, 3);
+      navigateToStep(4);
+
+      const btn = document.getElementById('step4-next-btn');
+      btn.disabled = true;
+      const masterBar = document.getElementById('exec-master-bar');
+      const pctText = document.getElementById('exec-overall-percent');
+
+      const stages = [
+        { id: 1, pct: 25, msg: `Filtering bases below Phred Q${state.params.qual}...` },
+        { id: 2, pct: 50, msg: `Verifying minimum read depth ≥ ${state.params.depth}x on GRCh38...` },
+        { id: 3, pct: 75, msg: 'Running bcftools variant calling...' },
+        { id: 4, pct: 100, msg: 'Annotating variants against ClinVar, ACMG & CPIC...' }
+      ];
+
+      for (const s of stages) {
+        const card = document.getElementById(`exec-stage-${s.id}`);
+        const icon = document.getElementById(`exec-icon-${s.id}`);
+        const desc = document.getElementById(`exec-desc-${s.id}`);
+        const badge = document.getElementById(`exec-badge-${s.id}`);
+
+        card.className = 'p-4 rounded-2xl border-2 border-indigo-400 bg-indigo-50/40 flex items-center justify-between gap-4';
+        icon.className = 'w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs animate-pulse';
+        desc.textContent = s.msg;
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800';
+        badge.textContent = 'Running';
+
+        masterBar.style.width = `${s.pct - 12}%`;
+        pctText.textContent = `${s.pct - 12}%`;
+
+        await new Promise(r => setTimeout(r, 450));
+
+        card.className = 'p-4 rounded-2xl border border-emerald-200 bg-emerald-50/30 flex items-center justify-between gap-4';
+        icon.className = 'w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-xs';
+        icon.textContent = '✓';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Complete';
+
+        masterBar.style.width = `${s.pct}%`;
+        pctText.textContent = `${s.pct}%`;
+      }
+
+      // Fetch results from FastAPI backend if connected, otherwise mirror engine.py deterministically
+      let analysisResult = null;
+      if (state.backendConnected) {
+        try {
+          const res = await fetch(`${API_BASE}/analysis/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: state.sessionId,
+              dataset_id: state.selectedDataset.id,
+              tool_id: state.selectedPipeline.id,
+              min_read_depth: state.params.depth,
+              min_base_quality: state.params.qual,
+              ploidy: state.params.ploidy,
+              min_mapping_quality: state.params.mapq,
+              threads: state.params.threads
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            analysisResult = data.analysis_result;
+          }
+        } catch (e) {}
+      }
+
+      if (!analysisResult) {
+        analysisResult = buildDeterministicResult(isValid);
+      }
+
+      state.variants = analysisResult.variants;
+      document.getElementById('exec-run-id-label').textContent = `Run ID: ${analysisResult.run_id}`;
+      document.getElementById('exec-eta').textContent = 'Execution Complete';
+      populateStep5Results(analysisResult);
+
+      state.maxCompletedStep = Math.max(state.maxCompletedStep, 4);
+      btn.disabled = false;
+      logTelemetry('EXECUTION_FINISHED', `Run ${analysisResult.run_id} finished (accurate=${analysisResult.accurate_outcome})`);
+    }
+
+    function buildDeterministicResult(isValid) {
+      const d = state.params.depth;
+      const q = state.params.qual;
+      if (isValid) {
+        return {
+          run_id: 'run_' + Math.random().toString(36).substring(2, 10),
+          accurate_outcome: true,
+          variants: [
+            {
+              gene: 'BRCA1',
+              rsid: 'rs80357906',
+              chromosome: 'chr17',
+              position: 43092919,
+              ref: 'G',
+              alt: 'A',
+              depth: `${d + 18}x`,
+              quality: `Q${Math.min(42, q + 12)}`,
+              clinical_significance: 'Pathogenic (Hereditary Breast/Ovarian Cancer)',
+              note: 'Frameshift loss-of-function variant in BRCA1. Eligible for PARP inhibitor targeted therapy (Olaparib) per NCCN Oncology Guidelines.'
+            },
+            {
+              gene: 'CYP2D6',
+              rsid: 'rs3892097',
+              chromosome: 'chr22',
+              position: 42128945,
+              ref: 'C',
+              alt: 'T',
+              depth: `${d + 24}x`,
+              quality: `Q${Math.min(42, q + 15)}`,
+              clinical_significance: 'Drug Response (Poor Metabolizer — Tamoxifen/Codeine)',
+              note: 'CPIC Level A Pharmacogenomic Alert: Reduced CYP2D6 enzymatic activation. Consider alternative therapy or adjusted dosing.'
+            }
+          ]
+        };
+      }
+      return {
+        run_id: 'run_err_' + Math.random().toString(36).substring(2, 8),
+        accurate_outcome: false,
+        variants: [
+          {
+            gene: 'ARTIFACT_NOISE',
+            rsid: 'rs0000000',
+            chromosome: 'chr17',
+            position: 43091002,
+            ref: 'T',
+            alt: 'C',
+            depth: `${d}x`,
+            quality: `Q${q}`,
+            clinical_significance: 'Low-Confidence Sequencing Artifact (False Positive)',
+            note: 'Sub-threshold coverage (<10x) or base quality (<Q20) resulted in unverified background sequencing noise.'
+          }
+        ]
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // STEP 5: RESULTS RENDERING & SIGN-OFF
+    // -----------------------------------------------------------------------
+    function populateStep5Results(res) {
+      document.getElementById('out-thresholds-summary').textContent = `Applied: DP ≥ ${state.params.depth}x | Q ≥ ${state.params.qual}`;
+      const accuracyBadge = document.getElementById('out-accuracy-badge');
+      const alertBox = document.getElementById('output-accuracy-alert');
+      const synthText = document.getElementById('ai-clinical-synthesis-text');
+
+      if (res.accurate_outcome) {
+        accuracyBadge.textContent = '✓ Clinically Valid Outcome';
+        accuracyBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        alertBox.classList.add('hidden');
+        synthText.innerHTML = `Analysis completed with high clinical confidence (<strong>DP ≥ ${state.params.depth}x, Q ≥ ${state.params.qual}</strong>). Identified <strong>1 Pathogenic <em>BRCA1</em> variant</strong> and <strong>1 <em>CYP2D6</em> Drug Response allele</strong>.`;
+      } else {
+        accuracyBadge.textContent = '⚠ Low-Confidence Artifact Output';
+        accuracyBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-900 border border-rose-300';
+        alertBox.classList.remove('hidden');
+        synthText.innerHTML = `<strong>Quality Alert:</strong> Because thresholds were set below clinical minimums (DP &lt; 10x or Q &lt; 20), output contains low-confidence sequencing artifacts rather than verified clinical variants.`;
+      }
+
+      const tbody = document.getElementById('variants-table-body');
+      tbody.innerHTML = '';
+      res.variants.forEach((v, idx) => {
+        const isPath = v.clinical_significance.includes('Pathogenic');
+        const isArtifact = v.gene === 'ARTIFACT_NOISE';
+        const pillClass = isArtifact
+          ? 'bg-rose-100 text-rose-900 border-rose-300'
+          : isPath
+          ? 'bg-rose-50 text-rose-800 border-rose-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 cursor-pointer transition';
+        tr.onclick = () => inspectVariant(idx);
+        tr.innerHTML = `
+          <td class="py-3 px-3">
+            <div class="font-bold text-slate-900">${v.gene}</div>
+            <div class="font-mono text-xs text-slate-500">${v.rsid}</div>
+          </td>
+          <td class="py-3 px-3 font-mono text-xs text-slate-700">${v.chromosome}:${v.position} ${v.ref}&gt;${v.alt}</td>
+          <td class="py-3 px-3 font-mono text-xs text-slate-700">${v.depth} / ${v.quality}</td>
+          <td class="py-3 px-3">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${pillClass}">
+              ${v.clinical_significance}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-right">
+            <button class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Inspect</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (res.variants.length > 0) inspectVariant(0);
+    }
+
+    function inspectVariant(idx) {
+      const v = state.variants[idx];
+      if (!v) return;
+      document.getElementById('detail-gene-title').textContent = `${v.gene} (${v.rsid})`;
+      document.getElementById('detail-coord').textContent = `${v.chromosome}:${v.position} ${v.ref}>${v.alt} | Depth: ${v.depth}`;
+      document.getElementById('detail-clinical-note').textContent = v.note || v.clinical_significance;
+    }
+
+    function updateVerificationState() {
+      document.getElementById('complete-study-task-btn').disabled = !document.getElementById('verify-check-1').checked;
+    }
+
+    function finalizeStudyTask() {
+      if (state.taskCompleted) return;
+      state.taskCompleted = true;
+      state.maxCompletedStep = 5;
+      state.telemetry.elapsedSeconds = (Date.now() - state.telemetry.startTime) / 1000;
+
+      document.getElementById('metric-status').textContent = 'Completed ✓';
+      document.getElementById('metric-status').className = 'text-[10px] text-emerald-400 font-semibold';
+
+      const summary = `Time: ${state.telemetry.elapsedSeconds.toFixed(1)}s | AI Accepted: ${state.telemetry.aiAccepted} | AI Overridden: ${state.telemetry.aiOverridden} | Committed Errors: ${state.telemetry.committedErrors}`;
+      document.getElementById('final-completion-summary').textContent = summary;
+      document.getElementById('task-completed-banner').classList.remove('hidden');
+      document.getElementById('complete-study-task-btn').disabled = true;
+      document.getElementById('complete-study-task-btn').textContent = 'Task Completed ✓';
+
+      navigateToStep(5);
+      logTelemetry('TASK_COMPLETED', summary);
+      showToast('Condition C task completed and logged!', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // CLINICAL AI COPILOT DRAWER (Context-Aware Natural Language Guidance)
+    // -----------------------------------------------------------------------
+    function toggleCopilotDrawer(force = null) {
+      const drawer = document.getElementById('copilot-drawer');
+      const open = force !== null ? force : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !open);
+      if (open) logTelemetry('COPILOT_OPENED', `Opened AI Copilot on Step ${state.currentStep}`);
+    }
+
+    function handleCopilotSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('copilot-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askCopilot(q);
+    }
+
+    function askCopilot(question) {
+      const container = document.getElementById('copilot-messages');
+
+      // User bubble
+      const userDiv = document.createElement('div');
+      userDiv.className = 'ml-8 bg-indigo-600 text-white rounded-2xl rounded-tr-xs p-3 shadow-2xs';
+      userDiv.textContent = question;
+      container.appendChild(userDiv);
+
+      // Context-aware deterministic XAI response
+      const lower = question.toLowerCase();
+      let reply = '';
+
+      if (lower.includes('audit') || lower.includes('parameter') || lower.includes('safety')) {
+        const d = state.params.depth;
+        const q = state.params.qual;
+        if (d < 10 || q < 20) {
+          reply = `⚠️ <strong>Safety Audit Alert:</strong> Your current settings (Depth = <code>${d}x</code>, Quality = <code>Q${q}</code>) fall below clinical safety floors (DP ≥ 10x, Q ≥ 20). Even if an AI profile suggested these numbers, I recommend overriding them to <strong>30x / Q30</strong> to prevent false-positive artifacts.`;
+        } else {
+          reply = `✅ <strong>Safety Audit Passed:</strong> Your current parameters (Depth = <code>${d}x</code>, Quality = <code>Q${q}</code>) satisfy ACMG/AMP clinical reliability floors (DP ≥ 10x and Phred ≥ Q20).`;
+        }
+      } else if (lower.includes('rs80357906') || lower.includes('brca1')) {
+        reply = `<strong>BRCA1 (rs80357906):</strong> This is a well-characterized pathogenic frameshift variant (c.5266dupC) that truncates the BRCA1 DNA-repair protein. In personalised oncology, patients carrying this variant are candidates for <strong>PARP inhibitor therapy (e.g., Olaparib)</strong> and genetic counseling.`;
+      } else if (lower.includes('cyp2d6') || lower.includes('rs3892097')) {
+        reply = `<strong>CYP2D6 (rs3892097 / *4 allele):</strong> Confers a <em>Poor Metabolizer</em> phenotype. Per CPIC guidelines, prodrugs requiring CYP2D6 bioactivation (such as codeine or tamoxifen) have reduced efficacy or toxicity risk—consider alternative medications.`;
+      } else if (lower.includes('pipeline') || lower.includes('bam')) {
+        const dsName = state.selectedDataset ? state.selectedDataset.name : 'your dataset';
+        reply = `For <code>${dsName}</code>, aligned BAM files targeting hereditary cancer panels map best to <strong>Germline Hereditary Risk Analysis</strong>, whereas raw pharmacogenomic FASTQ reads map to <strong>Pharmacogenomics Drug Response Screening</strong>.`;
+      } else if (lower.includes('summary') || lower.includes('patient')) {
+        reply = `<strong>Plain-Language Patient Summary:</strong><br/>1. <em>BRCA1</em>: An inherited genetic change was detected that affects DNA repair and qualifies you for targeted preventive and therapeutic options.<br/>2. <em>CYP2D6</em>: Your body processes certain standard medications more slowly than average, so your doctor will tailor drug selection and dosing accordingly.`;
+      } else {
+        reply = `Based on <strong>Step ${state.currentStep}</strong> (${state.cohort} mode): Ensure your dataset format is validated, review the Explainable AI rationale card before accepting suggestions, and verify that Read Depth ≥ 10x and Base Quality ≥ Q20.`;
+      }
+
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'mr-4 bg-white border border-indigo-100 rounded-2xl rounded-tl-xs p-3.5 shadow-2xs text-slate-700 leading-relaxed';
+      aiDiv.innerHTML = `<div class="font-semibold text-indigo-700 mb-1">GenomClear AI Copilot</div>${reply}`;
+      container.appendChild(aiDiv);
+      container.scrollTop = container.scrollHeight;
+
+      logTelemetry('COPILOT_QUERY', question);
+    }
+
+    // -----------------------------------------------------------------------
+    // TELEMETRY, EDGE-CASE TEST TOGGLE & SPSS/R EXPORT
+    // -----------------------------------------------------------------------
+    function toggleTelemetryDrawer(force = null) {
+      const drawer = document.getElementById('telemetry-drawer');
+      const open = force !== null ? force : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !open);
+    }
+
+    function toggleEdgeCaseMode(enabled) {
+      state.edgeCaseTestActive = enabled;
+      if (state.selectedDataset) {
+        prepareAiRecommendationsForDataset(state.selectedDataset);
+      }
+      logTelemetry('EDGE_CASE_MODE', `Automation-bias test mode set to ${enabled}`);
+      showToast(enabled ? 'Automation-Bias Edge-Case Test enabled for Step 3.' : 'Standard AI calibration restored.', 'info');
+    }
+
+    function incrementGuardrail(reason) {
+      state.telemetry.guardrailsTriggered += 1;
+      document.getElementById('metric-guardrails').textContent = state.telemetry.guardrailsTriggered;
+      logTelemetry('GUARDRAIL_TRIGGERED', reason);
+    }
+
+    function updateAiTelemetryCounters() {
+      document.getElementById('metric-ai-accepted').textContent = state.telemetry.aiAccepted;
+      document.getElementById('metric-ai-overridden').textContent = state.telemetry.aiOverridden;
+      document.getElementById('metric-bias-caught').textContent = state.telemetry.biasChecksPassed;
+    }
+
+    function logTelemetry(eventType, detail) {
+      const elapsedMs = Date.now() - state.telemetry.startTime;
+      const elapsedSec = (elapsedMs / 1000).toFixed(2);
+      state.telemetry.events.push({
+        timestamp: new Date().toISOString(),
+        elapsedMs,
+        eventType,
+        detail
+      });
+
+      document.getElementById('telemetry-badge').textContent = state.telemetry.events.length;
+      const logList = document.getElementById('telemetry-log-list');
+      const row = document.createElement('div');
+      row.className = 'py-0.5 border-b border-slate-800/60 last:border-0';
+      row.innerHTML = `<span class="text-slate-500">[+${elapsedSec}s]</span> <span class="text-indigo-400 font-semibold">${eventType}</span>: ${detail}`;
+      logList.prepend(row);
+
+      // Sync asynchronously to FastAPI /api/telemetry if connected
+      if (state.backendConnected) {
+        const pid = document.getElementById('participant-id-input').value || 'P-001';
+        fetch(`${API_BASE}/telemetry`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_id: state.sessionId,
+            participant_id: pid,
+            condition: state.condition,
+            step_name: `Step_${state.currentStep}`,
+            event_type: eventType.toLowerCase(),
+            details: { detail },
+            elapsed_ms: elapsedMs
+          })
+        }).catch(() => {});
+      }
+    }
+
+    function resetExperimentSession() {
+      state.currentStep = 1;
+      state.maxCompletedStep = 0;
+      state.selectedDataset = null;
+      state.selectedPipeline = null;
+      state.params = { depth: 20, qual: 25, ploidy: 2, mapq: 20, threads: 4 };
+      state.taskCompleted = false;
+      state.telemetry = {
+        startTime: Date.now(),
+        elapsedSeconds: 0,
+        aiAccepted: 0,
+        aiOverridden: 0,
+        biasChecksPassed: 0,
+        guardrailsTriggered: 0,
+        committedErrors: 0,
+        activeWarnings: { depth: false, qual: false },
+        events: []
+      };
+
+      updateAiTelemetryCounters();
+      document.getElementById('metric-guardrails').textContent = '0';
+      document.getElementById('metric-errors').textContent = '0';
+      document.getElementById('metric-errors').className = 'text-base font-mono font-bold text-emerald-400 mt-0.5';
+      document.getElementById('metric-status').textContent = 'In Progress';
+      document.getElementById('telemetry-log-list').innerHTML = '';
+      document.getElementById('context-summary-bar').classList.add('hidden');
+      document.getElementById('upload-validation-feedback').classList.add('hidden');
+      document.getElementById('step1-next-btn').disabled = true;
+      document.getElementById('step2-next-btn').disabled = true;
+      document.getElementById('verify-check-1').checked = false;
+      document.getElementById('task-completed-banner').classList.add('hidden');
+      document.getElementById('complete-study-task-btn').disabled = true;
+      document.getElementById('complete-study-task-btn').textContent = 'Confirm & Complete Task ✓';
+
+      document.querySelectorAll('.dataset-card').forEach(c => {
+        c.classList.remove('border-indigo-600', 'bg-indigo-50/30', 'ring-2', 'ring-indigo-200');
+        c.classList.add('border-slate-200', 'bg-white');
+      });
+
+      resetSingleParam('depth', 20);
+      resetSingleParam('qual', 25);
+      startTimer();
+      navigateToStep(1);
+      logTelemetry('SESSION_RESET', 'Reset Condition C session');
+      showToast('Session reset for next participant.', 'info');
+    }
+
+    function exportTelemetryCSV() {
+      const pid = document.getElementById('participant-id-input').value || 'P-001';
+      const headers = [
+        'Participant_ID', 'Cohort', 'Condition', 'Completion_Time_Sec',
+        'AI_Accepted', 'AI_Overridden', 'Bias_Checks_Passed',
+        'Guardrails_Triggered', 'Committed_Errors', 'Final_Depth', 'Final_Qual'
+      ];
+      const row = [
+        pid,
+        state.cohort,
+        state.condition,
+        state.telemetry.elapsedSeconds.toFixed(2),
+        state.telemetry.aiAccepted,
+        state.telemetry.aiOverridden,
+        state.telemetry.biasChecksPassed,
+        state.telemetry.guardrailsTriggered,
+        state.telemetry.committedErrors,
+        state.params.depth,
+        state.params.qual
+      ];
+      const csv = `${headers.join(',')}\n${row.join(',')}`;
+      downloadBlob(csv, `${pid}_ConditionC_AI_Telemetry.csv`, 'text/csv;charset=utf-8;');
+      showToast('Exported Condition C CSV for SPSS/R.', 'success');
+    }
+
+    function exportTelemetryJSON() {
+      const pid = document.getElementById('participant-id-input').value || 'P-001';
+      const payload = {
+        participantId: pid,
+        cohort: state.cohort,
+        condition: state.condition,
+        metrics: state.telemetry,
+        finalConfiguration: state.params
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), `${pid}_ConditionC_AI_FullLog.json`, 'application/json');
+      showToast('Exported full JSON audit log.', 'success');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        warning: 'bg-amber-900 text-amber-50 border-amber-700'
+      };
+      div.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-medium fade-in ${styles[type] || styles.info}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 250);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

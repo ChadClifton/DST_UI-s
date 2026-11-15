@@ -1,0 +1,7 @@
+{
+"liveServer.settings.ignoreFiles": [
+  "**/*.csv",
+  "**/study_logs/**",
+  "**/ucd_genomic_platform.html"
+]
+}

@@ -1,0 +1,12 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    "**/*.csv",
+    "**/study_logs/**",
+    "**/ucd_genomic_platform.html"
+  ],
+  "liveServer.settings.CustomBrowser": "chrome",
+  "files.watcherExclude": {
+    "**/*.csv": true,
+    "**/study_logs/**": true
+  }
+}

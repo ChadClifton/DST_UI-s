@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenomClear — Personalised Medicine Genomic Analysis (Condition A: Standard Baseline)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-slate-300 selection:text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP TELEMETRY & STATUS BAR                                            -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 font-mono text-sm font-bold">
+          AI
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-white tracking-tight text-base">GenomClear Console</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              Condition A: Standard Baseline
+            </span>
+            <span id="backend-status-pill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-amber-400 border border-slate-700">
+              <span id="backend-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="backend-status-text">Connecting...</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono">Standard Bioinformatics Job Submission Interface</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded px-3 py-1 text-xs font-mono text-slate-300">
+          <span>Timer:</span>
+          <span class="text-white font-bold" id="header-timer">00:00</span>
+        </div>
+        <button 
+          onclick="toggleTelemetryDrawer()"
+          class="px-3 py-1 rounded text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+        >
+          Telemetry Log (<span id="telemetry-badge">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Telemetry Drawer -->
+    <div id="telemetry-drawer" class="hidden bg-slate-950 text-slate-200 border-t border-slate-800 p-4">
+      <div class="max-w-7xl mx-auto space-y-3">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <div class="flex items-center gap-3">
+            <span class="text-amber-400">BASELINE TELEMETRY LOG</span>
+            <span id="drawer-session-id" class="text-slate-400">Session: Local</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="participant-id-input" type="text" value="P-001" onchange="syncParticipantSettings()" class="bg-slate-900 border border-slate-700 text-white px-2 py-1 rounded text-xs w-20" />
+            <select id="cohort-select-input" onchange="syncParticipantSettings()" class="bg-slate-900 border border-slate-700 text-white px-2 py-1 rounded text-xs">
+              <option value="Novice">Novice</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Expert">Expert</option>
+            </select>
+            <button onclick="resetExperimentSession()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs">Reset</button>
+            <button onclick="exportTelemetryCSV()" class="px-2 py-1 bg-sky-700 hover:bg-sky-600 rounded text-xs">Export CSV</button>
+          </div>
+        </div>
+        <div id="telemetry-log-list" class="bg-slate-900 p-2 rounded border border-slate-800 font-mono text-[11px] max-h-24 overflow-y-auto text-slate-400"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN SINGLE-PAGE DENSE BASELINE LAYOUT                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top Notice for Standard Mode -->
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 text-xs text-amber-900 flex items-center justify-between">
+      <div>
+        <strong>Standard Interface Mode (Condition A):</strong> This console exposes raw parameters and standard file inputs without automated UI guardrails or progressive disclosure wizards. Expert parameters can be configured directly.
+      </div>
+      <div class="font-mono text-amber-800 font-semibold">Engine: bcftools / Galaxy Wrapper</div>
+    </div>
+
+    <!-- Single Page Grid: Left Controls, Right Output -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: Dense Configuration Form -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- 1. Dataset Selection Form -->
+        <div class="bg-white rounded-xl border border-slate-300 p-5 shadow-xs space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">1. Input Dataset & Files</h2>
+          
+          <div class="space-y-2 text-xs">
+            <label class="block font-medium text-slate-700">Select Cohort Dataset:</label>
+            <select id="baseline-dataset-select" onchange="selectBaselineDataset(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded p-2 font-mono text-slate-800 focus:ring-1 focus:ring-slate-500">
+              <option value="ds_brca1_sample">BRCA1_oncology_panel_anon.bam (142.4 MB)</option>
+              <option value="ds_cyp2d6_pgx">CYP2D6_pharmacogenomics_anon.fastq (88.1 MB)</option>
+              <option value="ds_oncology">Oncology_Panel_GRCh38.bam (215.0 MB)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="block font-medium text-slate-700">Or Upload Custom File (.bam, .fastq, .vcf):</label>
+            <input type="file" id="baseline-file-input" onchange="handleBaselineFileUpload(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- 2. Pipeline Selection -->
+        <div class="bg-white rounded-xl border border-slate-300 p-5 shadow-xs space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">2. Analysis Pipeline</h2>
+          
+          <div class="space-y-2 text-xs">
+            <label class="block font-medium text-slate-700">Workflow Target:</label>
+            <select id="baseline-pipeline-select" class="w-full bg-slate-50 border border-slate-300 rounded p-2 font-mono text-slate-800">
+              <option value="variant_calling_bcftools">bcftools mpileup + call (Standard Somatic/Germline)</option>
+              <option value="variant_calling_gatk">GATK HaplotypeCaller (Reference Pipeline)</option>
+              <option value="pharmacogenomics_cpic">CPIC PharmGKB Drug Response Screening</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3. Raw Parameter Controls (No Guardrails) -->
+        <div class="bg-white rounded-xl border border-slate-300 p-5 shadow-xs space-y-4">
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2">3. CLI Parameters & Thresholds</h2>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-mono mb-1">
+                <span class="text-slate-700">--min-depth (DP):</span>
+                <span id="label-depth" class="font-bold text-slate-900">20x</span>
+              </div>
+              <input type="range" id="input-depth" min="1" max="100" value="20" oninput="updateBaselineParams()" class="w-full accent-slate-800 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono mb-1">
+                <span class="text-slate-700">--min-qual (Q):</span>
+                <span id="label-qual" class="font-bold text-slate-900">30</span>
+              </div>
+              <input type="range" id="input-qual" min="0" max="40" value="30" oninput="updateBaselineParams()" class="w-full accent-slate-800 cursor-pointer" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div>
+                <label class="block font-mono text-slate-700 mb-1">--ploidy:</label>
+                <input type="number" id="input-ploidy" value="2" min="1" max="4" class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 font-mono text-slate-900" />
+              </div>
+              <div>
+                <label class="block font-mono text-slate-700 mb-1">--threads:</label>
+                <input type="number" id="input-threads" value="4" min="1" max="16" class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 font-mono text-slate-900" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Execution Button -->
+          <div class="pt-3">
+            <button 
+              onclick="runBaselineAnalysis()"
+              class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded font-mono text-xs font-semibold tracking-wide transition shadow-xs cursor-pointer"
+            >
+              Execute Job (Submit to Engine)
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Raw Job Status & Output Terminal / Table -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Job Status & CLI Command Preview -->
+        <div class="bg-slate-900 text-slate-200 rounded-xl border border-slate-800 p-5 shadow-xs font-mono text-xs space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="text-slate-400">JOB LOG / CLI AUDIT</span>
+            <span id="job-status-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">IDLE</span>
+          </div>
+          <div id="cli-preview-box" class="text-emerald-400 bg-slate-950 p-3 rounded border border-slate-800 overflow-x-auto text-[11px]">
+            bcftools mpileup -Ou -f GRCh38.fa -q 20 -Q 30 --threads 4 input.bam | bcftools call -mv --ploidy 2 -i 'DP>=20' -o output.vcf
+          </div>
+          <div id="job-console-output" class="text-slate-400 text-[11px] h-20 overflow-y-auto space-y-1">
+            <div>[System] Ready for job submission. Standard baseline configuration active.</div>
+          </div>
+        </div>
+
+        <!-- Output VCF Variant Table -->
+        <div class="bg-white rounded-xl border border-slate-300 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 class="text-sm font-bold text-slate-900">Output VCF Variant Records</h2>
+            <span id="variant-count-badge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-mono">0 records</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse font-mono text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-[11px] border-b border-slate-200">
+                  <th class="p-2">CHROM:POS</th>
+                  <th class="p-2">REF/ALT</th>
+                  <th class="p-2">QUAL / DP</th>
+                  <th class="p-2">INFO / FILTER</th>
+                </tr>
+              </thead>
+              <tbody id="baseline-vcf-tbody" class="divide-y divide-slate-100 text-slate-800">
+                <tr>
+                  <td colspan="4" class="p-4 text-center text-slate-400 italic">No job executed yet. Submit parameters to generate VCF records.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Task Sign-off -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="baseline-verify-check" onchange="document.getElementById('complete-task-btn').disabled = !this.checked" class="rounded text-slate-900" />
+              <span>Verify raw VCF output records</span>
+            </label>
+            <button 
+              id="complete-task-btn"
+              disabled
+              onclick="finalizeBaselineTask()"
+              class="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded text-xs font-semibold transition cursor-pointer"
+            >
+              Complete Baseline Task ✓
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT CONTROLLER (Condition A Baseline Logic)                    -->
+  <!-- ===================================================================== -->
+  <script>
+    const API_BASE_URL = "http://localhost:8000";
+
+    const state = {
+      sessionId: null,
+      participantId: "P-001",
+      cohort: "Novice",
+      condition: "Condition_A_Standard",
+      startTime: Date.now(),
+      elapsedSeconds: 0,
+      dataset: "ds_brca1_sample",
+      pipeline: "variant_calling_bcftools",
+      depth: 20,
+      qual: 30,
+      taskCompleted: false,
+      events: []
+    };
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      startTimer();
+      updateCliPreview();
+      await initializeBackendSession();
+    });
+
+    function startTimer() {
+      setInterval(() => {
+        if (!state.taskCompleted) {
+          state.elapsedSeconds = (Date.now() - state.startTime) / 1000;
+          const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, "0");
+          const secs = String(Math.floor(state.elapsedSeconds % 60)).padStart(2, "0");
+          document.getElementById("header-timer").textContent = `${mins}:${secs}`;
+        }
+      }, 200);
+    }
+
+    async function initializeBackendSession() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/session/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            participant_id: state.participantId,
+            cohort: state.cohort,
+            condition: state.condition
+          })
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        state.sessionId = data.session_id;
+        document.getElementById("backend-status-pill").className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800";
+        document.getElementById("backend-status-dot").className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        document.getElementById("backend-status-text").textContent = `Connected (${state.sessionId})`;
+        document.getElementById("drawer-session-id").textContent = `Session: ${state.sessionId}`;
+        logTelemetry("SESSION_START", `Initialized baseline session ${state.sessionId}`);
+      } catch (err) {
+        state.sessionId = `local_baseline_${Math.random().toString(36).substring(2,8)}`;
+        document.getElementById("backend-status-text").textContent = "Offline Mode";
+      }
+    }
+
+    function logTelemetry(eventType, detail) {
+      state.events.push({ timestamp: new Date().toISOString(), eventType, detail });
+      document.getElementById("telemetry-badge").textContent = state.events.length;
+      const list = document.getElementById("telemetry-log-list");
+      const div = document.createElement("div");
+      div.textContent = `[+${state.elapsedSeconds.toFixed(1)}s] ${eventType}: ${detail}`;
+      list.prepend(div);
+    }
+
+    function selectBaselineDataset(val) {
+      state.dataset = val;
+      logTelemetry("DATASET_SELECTED", val);
+    }
+
+    async function handleBaselineFileUpload(e) {
+      if (e.target.files.length > 0) {
+        const file = e.target.files[0];
+        logTelemetry("FILE_UPLOADED", file.name);
+        
+        if (state.sessionId) {
+          try {
+            const formData = new FormData();
+            formData.append("file", file);
+            await fetch(`${API_BASE_URL}/api/upload/validate`, { method: "POST", body: formData });
+          } catch (err) {}
+        }
+      }
+    }
+
+    function updateBaselineParams() {
+      state.depth = parseInt(document.getElementById("input-depth").value, 10);
+      state.qual = parseInt(document.getElementById("input-qual").value, 10);
+      document.getElementById("label-depth").textContent = `${state.depth}x`;
+      document.getElementById("label-qual").textContent = state.qual;
+      updateCliPreview();
+    }
+
+    function updateCliPreview() {
+      const ploidy = document.getElementById("input-ploidy").value;
+      const threads = document.getElementById("input-threads").value;
+      document.getElementById("cli-preview-box").textContent = 
+        `bcftools mpileup -Ou -f GRCh38.fa -q 20 -Q ${state.qual} --threads ${threads} input.bam | bcftools call -mv --ploidy ${ploidy} -i 'DP>=${state.depth}' -o output.vcf`;
+    }
+
+    async function runBaselineAnalysis() {
+      const consoleOut = document.getElementById("job-console-output");
+      document.getElementById("job-status-badge").className = "px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800";
+      document.getElementById("job-status-badge").textContent = "RUNNING";
+      consoleOut.innerHTML += `<div>[Job] Submitting task to pipeline engine...</div>`;
+
+      logTelemetry("EXECUTION_STARTED", `Depth=${state.depth}x, Qual=${state.qual}`);
+
+      const payload = {
+        session_id: state.sessionId,
+        dataset_id: state.dataset,
+        tool_id: document.getElementById("baseline-pipeline-select").value,
+        min_read_depth: state.depth,
+        min_base_quality: state.qual,
+        ploidy: parseInt(document.getElementById("input-ploidy").value, 10),
+        min_mapping_quality: 20,
+        threads: parseInt(document.getElementById("input-threads").value, 10)
+      };
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/analysis/run`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        renderBaselineResults(data.analysis_result);
+      } catch (err) {
+        // Fallback local execution
+        renderBaselineResults({
+          run_id: "baseline_local",
+          accurate_outcome: state.depth >= 10 && state.qual >= 20,
+          variants: [
+            { chromosome: "chr17", position: 43092919, ref: "G", alt: "A", depth: `${state.depth + 10}x`, quality: `Q${state.qual + 5}`, clinical_significance: "Pathogenic BRCA1 variant" },
+            { chromosome: "chr22", position: 42128945, ref: "C", alt: "T", depth: `${state.depth + 14}x`, quality: `Q${state.qual + 8}`, clinical_significance: "CYP2D6 Drug Response allele" }
+          ]
+        });
+      }
+    }
+
+    function renderBaselineResults(result) {
+      document.getElementById("job-status-badge").className = "px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800";
+      document.getElementById("job-status-badge").textContent = "COMPLETED";
+      document.getElementById("job-console-output").innerHTML += `<div>[Job] Completed successfully. Run ID: ${result.run_id}</div>`;
+
+      const tbody = document.getElementById("baseline-vcf-tbody");
+      tbody.innerHTML = "";
+      document.getElementById("variant-count-badge").textContent = `${result.variants.length} records`;
+
+      result.variants.forEach(v => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-2 font-mono">${v.chromosome}:${v.position}</td>
+          <td class="p-2 font-mono">${v.ref}/${v.alt}</td>
+          <td class="p-2 font-mono">${v.quality} / ${v.depth}</td>
+          <td class="p-2 text-xs text-slate-700">${v.clinical_significance}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      logTelemetry("EXECUTION_COMPLETE", `${result.variants.length} variants returned`);
+    }
+
+    async function finalizeBaselineTask() {
+      state.taskCompleted = true;
+      logTelemetry("TASK_COMPLETED", `Completed in ${state.elapsedSeconds.toFixed(1)}s`);
+      alert(`Baseline task completed successfully in ${state.elapsedSeconds.toFixed(1)} seconds.`);
+    }
+
+    function toggleTelemetryDrawer() {
+      const d = document.getElementById("telemetry-drawer");
+      d.classList.toggle("hidden");
+    }
+
+    function exportTelemetryCSV() {
+      const headers = ["Participant_ID", "Cohort", "Session_ID", "Condition", "Time_Sec", "Depth", "Qual"];
+      const row = [state.participantId, state.cohort, state.sessionId, state.condition, state.elapsedSeconds.toFixed(2), state.depth, state.qual];
+      const csv = `${headers.join(",")}\n${row.join(",")}`;
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.participantId}_ConditionA_Baseline.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>
