@@ -5,6 +5,9 @@ from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
 from models import SessionCreate, AnalysisConfig, TelemetryEvent
 from engine import CONTROL_DATASETS, execute_genomic_pipeline
 
@@ -18,6 +21,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 # Store telemetry outside the workspace so Live Server never sees the CSV as a
 # file-change trigger and keeps reloading the page.
@@ -35,6 +42,16 @@ if not TELEMETRY_CSV.exists():
         ])
 
 SESSIONS = {}
+
+
+@app.get("/")
+def render_platform(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="ucd_genomic_platform_baseline.html",
+        context={"title": "GenomClear Console"},
+    )
+
 
 @app.post("/api/session/start")
 def start_session(payload: SessionCreate):

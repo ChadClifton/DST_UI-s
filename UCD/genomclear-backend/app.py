@@ -3,12 +3,18 @@ import csv
 import uuid
 from datetime import datetime
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 from models import SessionCreate, AnalysisConfig, TelemetryEvent
 from engine import CONTROL_DATASETS, execute_genomic_pipeline
 
 app = FastAPI(title="GenomClear UCD Experimental Backend", version="1.0.0")
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 # Allow requests from local HTML canvas or React frontend
 app.add_middleware(
@@ -35,6 +41,14 @@ if not TELEMETRY_CSV.exists():
         ])
 
 SESSIONS = {}
+
+@app.get("/")
+def render_platform(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="ucd_genomic_platform.html",
+        context={"title": "GenomClear UCD"},
+    )
 
 @app.post("/api/session/start")
 def start_session(payload: SessionCreate):

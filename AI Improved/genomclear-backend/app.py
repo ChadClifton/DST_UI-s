@@ -1,9 +1,12 @@
 import os
 import csv
 import uuid
+from pathlib import Path
 from datetime import datetime
-from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 from models import (
     SessionCreate,
     AIRecommendationRequest,
@@ -24,9 +27,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-LOG_DIR = "study_logs"
-os.makedirs(LOG_DIR, exist_ok=True)
-TELEMETRY_CSV = os.path.join(LOG_DIR, "experiment_telemetry.csv")
+BASE_DIR = Path(__file__).resolve().parent.parent
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+LOG_DIR = BASE_DIR / "genomclear-backend" / "study_logs"
+LOG_DIR.mkdir(exist_ok=True)
+TELEMETRY_CSV = LOG_DIR / "experiment_telemetry.csv"
 
 if not os.path.exists(TELEMETRY_CSV):
     with open(TELEMETRY_CSV, mode="w", newline="", encoding="utf-8") as f:
@@ -38,6 +45,16 @@ if not os.path.exists(TELEMETRY_CSV):
 
 SESSIONS: dict = {}
 ACTIVE_AI_RECOMMENDATIONS: dict = {}
+
+
+@app.get("/")
+def render_platform(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="ai_genomic_platform.html",
+        context={"title": "GenomClear AI"},
+    )
+
 
 @app.post("/api/session/start")
 def start_session(payload: SessionCreate):

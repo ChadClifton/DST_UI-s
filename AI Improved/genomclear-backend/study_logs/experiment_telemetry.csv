@@ -1,1 +1,9 @@
 timestamp,session_id,participant_id,cohort,condition,step_name,event_type,elapsed_ms,details
+2026-11-18T18:31:41.129712,0083f9c5,P-001,Intermediate,Condition_C_AI_Enhanced,Step_1,session_start,169,{'detail': 'Initialized Condition C (UCD + Explainable AI)'}
+2026-11-18T18:32:31.320955,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_1,session_start,466,{'detail': 'Initialized Condition C (UCD + Explainable AI)'}
+2026-11-18T18:32:46.491985,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_1,dataset_selected,15641,{'detail': 'Selected BRCA1_oncology_panel_anon.bam'}
+2026-11-18T18:32:59.576797,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_2,ai_recommendation_overridden,28725,{'detail': 'User chose manual pipeline selection over AI recommendation'}
+2026-11-18T18:33:12.159431,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_3,ai_params_accepted,41309,"{'detail': 'Applied AI thresholds (Depth=30x, Qual=Q30)'}"
+2026-11-18T18:33:14.021057,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_3,execution_started,43172,"{'detail': 'Executed with valid clinical settings (DP=30x, Q=30)'}"
+2026-11-18T18:33:16.664275,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_4,execution_finished,45815,{'detail': 'Run run_128d602549be finished (accurate=true)'}
+2026-11-18T18:33:43.965444,e9e2cee1,P-001,Intermediate,Condition_C_AI_Enhanced,Step_5,task_completed,73115,{'detail': 'Time: 73.1s | AI Accepted: 1 | AI Overridden: 1 | Committed Errors: 0'}
